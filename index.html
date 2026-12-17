@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b0f12" />
+<title>JAT SWAG 3D RACING — Haryana Highway</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Baloo+Bhaijaan+2:wght@400;600;800&amp;display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="gameCanvas" aria-label="3D game canvas"></canvas>
+
+  <!-- warm camera-flash overlay used on every shot -->
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="flashFx" class="flash-fx" aria-hidden="true"></div>
+
+  <!-- ============================ HUD ============================ -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-pill">
+        <span class="label">DISTANCE</span>
+        <span id="distance" class="value">0 m</span>
+      </div>
+
+      <button id="fireBtn" class="fire-btn" type="button" aria-label="Hawa mein firing">
+        <span id="fireLabel">RELOADING 10m</span>
+      </button>
+
+      <div class="hud-right">
+        <button id="musicBtn" class="icon-btn music-btn" type="button" title="Song On / Off">&#127925;</button>
+        <button id="muteBtn" class="icon-btn" type="button" title="Mute / Unmute">&#128266;</button>
+        <button id="pauseBtn" class="icon-btn" type="button" title="Pause">&#10074;&#10074;</button>
+      </div>
+    </div>
+
+    <div id="subtitle" class="subtitle" role="status" aria-live="polite"></div>
+
+    <div class="touch-controls">
+      <button id="touchLeft" class="touch-btn" type="button" aria-label="Left lane">&#9664;</button>
+      <button id="touchRight" class="touch-btn" type="button" aria-label="Right lane">&#9654;</button>
+    </div>
+  </div>
+
+  <!-- ========================= START SCREEN ======================= -->
+  <div id="startScreen" class="screen">
+    <div class="screen-bg"></div>
+    <div class="screen-content">
+      <div class="badge">HARYANA &bull; HR 16 &bull; FULL SWAG</div>
+      <h1 class="title"><span class="t-jat">JAT</span> <span class="t-swag">SWAG</span> <span class="t-3d">3D</span></h1>
+      <p class="title-sub">RACING</p>
+      <p class="tagline">Gaay bachao, Thar bhagao, hawa mein goli chalao!</p>
+      <button id="startBtn" class="cta" type="button">CHALA DE THAR!</button>
+      <button id="musicBtnMenu" class="music-toggle" type="button"><span class="eq"><i></i><i></i><i></i></span> SONG ON / OFF</button>
+      <p class="hint">
+        <b>&#8592; &#8594;</b> / <b>A D</b> lane change &nbsp;&bull;&nbsp;
+        <b>SPACE</b> artillery firing &nbsp;&bull;&nbsp;
+        <b>M</b> song on/off &nbsp;&bull;&nbsp;
+        <b>ESC</b> pause
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================= GAME OVER ========================== -->
+  <div id="gameOverScreen" class="screen hidden">
+    <div class="screen-bg over"></div>
+    <div class="screen-content over-content">
+      <h2 class="over-title">GAME OVER</h2>
+      <p id="goMessage" class="go-message">Tera to game baj gaya!</p>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">DISTANCE</span>
+          <span id="finalDistance" class="stat-value">0 m</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">BEST</span>
+          <span id="bestDistance" class="stat-value">0 m</span>
+        </div>
+      </div>
+      <button id="restartBtn" class="cta" type="button">DOBARA CHALA!</button>
+    </div>
+  </div>
+
+  <!-- =========================== PAUSE =========================== -->
+  <div id="pauseScreen" class="screen hidden">
+    <div class="screen-content pause-content">
+      <h2 class="over-title small">PAUSED</h2>
+      <p class="tagline">Thar ko thoda aaram de de bhai...</p>
+      <button id="resumeBtn" class="cta" type="button">CHALU KAR!</button>
+    </div>
+  </div>
+
+  <!-- ========================== FATAL ============================ -->
+  <div id="fatal" class="screen hidden">
+    <div class="screen-content">
+      <h2 class="over-title small">OOPS!</h2>
+      <p id="fatalMsg" class="tagline"></p>
+    </div>
+  </div>
+
+  <!-- ======================= AUDIO SLOTS ========================= -->
+  <!--
+    Chaaron voice files folder me pehle se hain (Hindi voice):
+      ramram.mp3       - game start par
+      gadi_rokega.mp3  - kisi gaadi ko overtake karte hi
+      goli_chalgi.mp3  - hawa me firing par
+      game_over.mp3    - crash par
+    Apni recording sunani ho to isi naam se file replace kar do.
+    File na ho to game rukta nahi; browser voice subtitle bol deti hai.
+  -->
+  <audio id="aud-ramram"    src="ramram.mp3"      preload="auto"></audio>
+  <audio id="aud-gadi"      src="gadi_rokega.mp3" preload="auto"></audio>
+  <audio id="aud-goli"      src="goli_chalgi.mp3" preload="auto"></audio>
+  <audio id="aud-gameover"  src="game_over.mp3"   preload="auto"></audio>
+
+  <!-- real gunshot + heavy cannon boom (CC0 recording, trimmed & mastered) -->
+  <audio id="aud-gun"       src="gunshot.mp3"     preload="auto"></audio>
+  <audio id="aud-boom"      src="boom.mp3"        preload="auto"></audio>
+  <!-- car explosion + its dialogue -->
+  <audio id="aud-blast"     src="blast.mp3"       preload="auto"></audio>
+  <audio id="aud-carblast"  src="car_blast.mp3"   preload="auto"></audio>
+
+  <!-- background song: on/off any time, always restarts from 0:00 -->
+  <audio id="aud-song"      src="song.mp3"        preload="auto" loop></audio>
+</div>
+
+<!-- Three.js r128 + GLTFLoader (global build, no modules) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<!-- embedded CC0 models + PBR textures (works from file:// with no server) -->
+<script src="assets.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
