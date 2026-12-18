@@ -26,8 +26,8 @@
     speedPerMeter: 0.0125,
 
     camX: 0,
-    camY: 2.6,
-    camZ: 7.6,
+    camY: 4.2,
+    camZ: 8.5,
 
     fireEveryMeters: 10,
     fireStartAt: 10,
@@ -201,10 +201,10 @@
   var camera = new THREE.PerspectiveCamera(
     62, window.innerWidth / window.innerHeight, 0.1, 900
   );
-  camera.position.set(0, 2.6, 7.6);
+  camera.position.set(4.4, 3.6, 9.2);
   camera.lookAt(0, 1.4, 0);
 
-  var camBase = new THREE.Vector3(0, 2.6, 7.6);
+  var camBase = new THREE.Vector3(4.4, 3.6, 9.2);
 
   /* ------------------------------- LIGHT -------------------------------- */
   var hemi = new THREE.HemisphereLight(0xcfe0ee, 0x8a6b44, 0.68);
@@ -3154,9 +3154,8 @@
   /* ------------------------------- CAMERA ------------------------------ */
   function updateCamera(dt) {
     camBase.x = damp(camBase.x, playerRig.position.x * 0.55, 7, dt);
-    var nitroDrop = state.nitroActive ? 0.35 : 0;
-    camBase.y = damp(camBase.y, CONFIG.camY - nitroDrop + Math.sin(state.distance * 0.35) * 0.02, 7, dt);
-    camBase.z = damp(camBase.z, CONFIG.camZ - (state.nitroActive ? 0.7 : 0), 7, dt);
+    camBase.y = damp(camBase.y, CONFIG.camY + Math.sin(state.distance * 0.35) * 0.02, 7, dt);
+    camBase.z = damp(camBase.z, CONFIG.camZ, 7, dt);
 
     // racing FOV kick: widens with speed, punches wider on nitro
     var speedRatio = clamp(state.speed / CONFIG.maxSpeed, 0, 1.3);
@@ -3180,8 +3179,8 @@
 
   function updateMenuCamera() {
     var t = state.time;
-    camera.position.set(3.6 + Math.sin(t * 0.15) * 1.4, 2.3 + Math.sin(t * 0.27) * 0.12, 8.4);
-    camera.lookAt(0, 1.3, 0.6);
+    camera.position.set(4.2 + Math.sin(t * 0.15) * 1.6, 3.5 + Math.sin(t * 0.27) * 0.15, 9.2);
+    camera.lookAt(0, 1.55, 0.6);
   }
 
   /* ------------------------------- WORLD ------------------------------- */
