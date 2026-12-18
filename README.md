@@ -31,7 +31,7 @@ button, song ke liye 🎵 button.
 
 ## Asli 3D models + PBR textures
 
-Game ke saath **20 asli low-poly 3D models** aur **6 PBR materials** ship hote hain.
+Game ke saath **27 asli low-poly 3D models** aur **6 PBR materials** ship hote hain.
 Sab kuch `assets.js` me base64 embed hai, isliye `file://` se bhi turant chalta hai —
 koi local server, koi CORS error, koi missing file nahi.
 
@@ -42,7 +42,7 @@ koi local server, koi CORS error, koi missing file nahi.
 | Paani | `well`, `watertower_a`, `watertower_b` |
 | Khet / gaadi | `tractor`, `cart`, `hay`, `wheat`, `corn` |
 | Ped | `tree`, `palm` |
-| Janwar / traffic | `cow`, `pickup`, `taxi`, `truck` |
+| Janwar / traffic | `cow`, `cow2`, `bull`, `sports`, `suv`, `sedan`, `hatch`, `pickup`, `truck` |
 
 Textures: asphalt, dirt, grass, plaster, brick aur roofing-tile ke colour + normal
 maps (ambientCG, CC0). Road par lane markings procedural hi rehti hain, texture
@@ -53,11 +53,12 @@ rukta. Jab tak model ready na ho, uska procedural 3D fallback dikhta rehta hai.
 
 ### Credits / licences
 
-- **Quaternius** — house, hut, market, stand, well, water tower, cow, tree,
-  palm, cart, temple, hay, sign, pickup, truck, wheat, corn (CC0 1.0).
+- **Quaternius** — house, hut, market, stand, well, water tower, cow, bull, tree,
+  palm, cart, temple, hay, sign, pickup, truck, wheat, corn, sports car, SUV,
+  sedan (CC0 1.0).
 - **CreativeTrio** — cottage (CC0 1.0).
-- **Kay Lousberg** — water tower, taxi (CC0 1.0).
-- **Poly by Google** — tractor (CC-BY 3.0, via Poly Pizza).
+- **Kay Lousberg** — water tower, taxi, car hatchback (CC0 1.0).
+- **Poly by Google** — tractor, cow (CC-BY 3.0, via Poly Pizza).
 - **ambientCG** — Asphalt012, Ground037, Grass004, Plaster001, Bricks051,
   RoofingTiles013A (CC0 1.0).
 
@@ -70,7 +71,6 @@ Folder me saari sound files **pehle se hain** — game kholte hi sab chalega:
 | File | Kab bajti hai | Kya hai |
 | --- | --- | --- |
 | `ramram.mp3` | game start | "Ram Ram Bhai Sareya Ne!" (aapki recording) |
-| `gadi_rokega.mp3` | gaadi overtake | "Ke kave tha gaadi rokega!" (aapki recording) |
 | `goli_chalgi.mp3` | firing ke baad | "Goli chalgi tere yaar ke!" (aapki recording) |
 | `game_over.mp3` | crash | "Tera to game baj gaya!" |
 | `gunshot.mp3` | har goli | **asli live-fire recording** ka crisp crack (CC0) |
@@ -116,9 +116,10 @@ Har scenery segment me ek special "hero" prop randomly aata hai:
 
 Inke saath regular khet, **mud-plaster village ghar** (flat chhat, parapet,
 chhajja, lakdi ka darwaza), asli model wale ghar/ped, bijli ke khambhe, haystack,
-shoulder ke patthar aur sookhi ghaas ke jhund bhi chalte rehte hain. Road ke
-kinare ab **pickup/taxi traffic**, model cow aur dense settlement se bhare rehte
-hain. Start screen ke peeche aapki bheji hui village reference image
+shoulder ke patthar aur sookhi ghaas ke jhund bhi chalte rehte hain. Road par ab
+**modern luxury traffic** (sports car, SUV, sedan) luxury paints me chalta hai,
+saath me behtar cow model aur dense settlement rehte hain. Start screen ke peeche
+aapki bheji hui village reference image
 (`village_ref.webp`) cinematic slow-zoom me dikhti hai.
 
 ### Song button
@@ -159,7 +160,6 @@ JatSwagRacing/
 ├── game.js           ← Three.js world, physics, spawning, audio, logic
 ├── assets.js         ← embedded 3D models + PBR textures (base64)
 ├── ramram.mp3        ← "Ram Ram Bhai Sareya Ne!"
-├── gadi_rokega.mp3   ← "Ke kave tha gaadi rokega!"
 ├── goli_chalgi.mp3   ← "Goli chalgi tere yaar ke!"
 ├── game_over.mp3     ← "Tera to game baj gaya!"
 ├── gunshot.mp3       ← real gunshot crack (CC0)

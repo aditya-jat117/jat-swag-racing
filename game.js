@@ -121,7 +121,7 @@
   if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
   if ('toneMapping' in renderer) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.02;
   }
 
   var maxAniso = renderer.capabilities.getMaxAnisotropy
@@ -129,10 +129,10 @@
     : 1;
 
   /* ------------------------------- SCENE -------------------------------- */
-  var SKY = 0x9fd7ef;
+  var SKY = 0xa9cddd;
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(0xc9dde6, 55, 320);
+  scene.fog = new THREE.Fog(0xd9ded0, 60, 340);
 
   /* ------------------------------ SKY DOME ------------------------------ */
   // Gradient sky + a warm sun glow. Cheap, and gives the horizon that
@@ -144,9 +144,9 @@
       depthWrite: false,
       fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x2b7fce) },
-        mid: { value: new THREE.Color(0x9fd7ef) },
-        bottom: { value: new THREE.Color(0xdfe8df) }
+        top: { value: new THREE.Color(0x4b8fc4) },
+        mid: { value: new THREE.Color(0xa9cddd) },
+        bottom: { value: new THREE.Color(0xe6e4d2) }
       },
       vertexShader:
         'varying vec3 vP;' +
@@ -180,13 +180,13 @@
     map: new THREE.CanvasTexture(sunGlowCanvas),
     color: 0xfff6d6,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.72,
     depthWrite: false,
     fog: false,
     blending: THREE.AdditiveBlending
   }));
   sunSprite.position.set(260, 300, -520);
-  sunSprite.scale.set(190, 190, 1);
+  sunSprite.scale.set(150, 150, 1);
   sunSprite.renderOrder = -9;
   scene.add(sunSprite);
 
@@ -199,23 +199,23 @@
   var camBase = new THREE.Vector3(4.4, 3.6, 9.2);
 
   /* ------------------------------- LIGHT -------------------------------- */
-  var hemi = new THREE.HemisphereLight(0xcfeaff, 0x8a7348, 0.95);
+  var hemi = new THREE.HemisphereLight(0xd6ecff, 0x93805c, 0.72);
   scene.add(hemi);
 
-  var ambient = new THREE.AmbientLight(0xffffff, 0.14);
+  var ambient = new THREE.AmbientLight(0xffffff, 0.08);
   scene.add(ambient);
 
-  var sun = new THREE.DirectionalLight(0xfff0cc, 1.08);
+  var sun = new THREE.DirectionalLight(0xffe7bb, 1.28);
   sun.position.set(42, 72, 34);
   sun.castShadow = true;
   sun.shadow.mapSize.width = 2048;
   sun.shadow.mapSize.height = 2048;
-  sun.shadow.camera.left = -55;
-  sun.shadow.camera.right = 55;
-  sun.shadow.camera.top = 55;
-  sun.shadow.camera.bottom = -55;
+  sun.shadow.camera.left = -72;
+  sun.shadow.camera.right = 72;
+  sun.shadow.camera.top = 72;
+  sun.shadow.camera.bottom = -72;
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 260;
+  sun.shadow.camera.far = 310;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
   sun.target.position.set(0, 0, -35);
@@ -249,45 +249,70 @@
 
   /* ---- asphalt (11m x 16m tile) ---- */
   function makeRoadTexture() {
-    var w = 256, h = 512;
+    var w = 512, h = 1024;
     var c = makeCanvas(w, h);
     var ctx = c.getContext('2d');
-    ctx.fillStyle = '#3b3b40';
+    ctx.fillStyle = '#35353b';
     ctx.fillRect(0, 0, w, h);
 
-    for (var i = 0; i < 4200; i++) {
-      var g = Math.floor(rand(34, 82));
-      ctx.fillStyle = 'rgba(' + g + ',' + g + ',' + (g + 4) + ',' + rand(0.15, 0.55).toFixed(2) + ')';
-      var s = rand(1, 3);
+    // stone-chip noise: two grain sizes for a closer tarmac feel
+    for (var i = 0; i < 26000; i++) {
+      var g = Math.floor(rand(30, 96));
+      ctx.fillStyle = 'rgba(' + g + ',' + g + ',' + (g + 5) + ',' + rand(0.12, 0.5).toFixed(2) + ')';
+      var s = rand(1, 3.2);
       ctx.fillRect(rand(0, w), rand(0, h), s, s);
     }
-    // subtle wheel-polished bands
-    ctx.fillStyle = 'rgba(24,24,28,0.20)';
-    ctx.fillRect(w * 0.16, 0, w * 0.09, h);
-    ctx.fillRect(w * 0.75, 0, w * 0.09, h);
-
-    // dashed lane dividers: two dashes per 16m tile
-    function dash(x) {
-      ctx.fillStyle = '#f4f1e4';
-      ctx.fillRect(x - 2.5, 4, 5, 112);
-      ctx.fillRect(x - 2.5, 260, 5, 112);
+    for (var j = 0; j < 2600; j++) {
+      var g2 = Math.floor(rand(70, 130));
+      ctx.fillStyle = 'rgba(' + g2 + ',' + g2 + ',' + (g2 + 4) + ',' + rand(0.1, 0.32).toFixed(2) + ')';
+      ctx.fillRect(rand(0, w), rand(0, h), rand(1, 2), rand(1, 2));
     }
-    dash(87.3);
-    dash(168.7);
 
-    // solid white edge lines
-    ctx.fillStyle = 'rgba(244,241,228,0.9)';
-    ctx.fillRect(8, 0, 5, h);
-    ctx.fillRect(w - 13, 0, 5, h);
+    // dark repair patches
+    for (var p = 0; p < 9; p++) {
+      ctx.fillStyle = 'rgba(20,20,24,' + rand(0.1, 0.24).toFixed(2) + ')';
+      ctx.fillRect(rand(0, w - 90), rand(0, h - 60), rand(30, 90), rand(16, 54));
+    }
 
-    // tar repair cracks
-    ctx.strokeStyle = 'rgba(18,18,22,0.55)';
-    ctx.lineWidth = 2;
-    for (var k = 0; k < 7; k++) {
+    // wheel-polished bands in all three lanes
+    ctx.fillStyle = 'rgba(22,22,27,0.22)';
+    var laneCentres = [w * 1 / 6, w * 3 / 6, w * 5 / 6];
+    for (var b = 0; b < laneCentres.length; b++) {
+      ctx.fillRect(laneCentres[b] - w * 0.075, 0, w * 0.055, h);
+      ctx.fillRect(laneCentres[b] + w * 0.02, 0, w * 0.055, h);
+    }
+
+    // dashed lane dividers: two dashes per 16m tile, slightly worn paint
+    function dash(x) {
+      ctx.fillStyle = 'rgba(238,234,218,0.92)';
+      ctx.fillRect(x - 5, 10, 10, 224);
+      ctx.fillRect(x - 5, 522, 10, 224);
+      ctx.fillStyle = 'rgba(53,53,59,0.5)';
+      for (var d = 0; d < 26; d++) {
+        ctx.fillRect(x + rand(-5, 4), rand(10, 746), rand(1, 3), rand(1, 4));
+      }
+    }
+    dash(w * 0.341);
+    dash(w * 0.659);
+
+    // solid edge lines with worn gaps
+    ctx.fillStyle = 'rgba(238,234,218,0.82)';
+    for (var e = 0; e < h; e += 46) {
+      if (Math.random() < 0.12) continue;
+      var segLen = rand(26, 44);
+      ctx.fillRect(16, e, 10, segLen);
+      ctx.fillRect(w - 26, e + rand(-4, 4), 10, segLen);
+    }
+
+    // tar repair cracks + wandering tar snakes
+    ctx.strokeStyle = 'rgba(16,16,20,0.6)';
+    ctx.lineWidth = 3;
+    for (var k = 0; k < 15; k++) {
       ctx.beginPath();
-      var x0 = rand(20, w - 20), y0 = rand(0, h);
+      var x0 = rand(24, w - 24), y0 = rand(0, h);
       ctx.moveTo(x0, y0);
-      ctx.lineTo(x0 + rand(-30, 30), y0 + rand(20, 70));
+      ctx.lineTo(x0 + rand(-60, 60), y0 + rand(40, 140));
+      ctx.lineTo(x0 + rand(-80, 80), y0 + rand(90, 220));
       ctx.stroke();
     }
     return c;
@@ -524,7 +549,7 @@
   ASSETS.roadTex = canvasTexture(makeRoadTexture(), 1, CONFIG.roadLength / 16);
   ASSETS.dirtTex = canvasTexture(makeDirtTexture(), 2, CONFIG.roadLength / 8);
   ASSETS.grassTex = canvasTexture(makeGrassTexture(), 70, 70);
-  ASSETS.mustardTex = canvasTexture(makeMustardTexture(), 3, 3);
+  ASSETS.mustardTex = canvasTexture(makeMustardTexture(), 10, 10);
   ASSETS.brickTex = canvasTexture(makeBrickTexture(), 3, 2);
   ASSETS.mudTex = canvasTexture(makeMudTexture(), 3, 2);
   ASSETS.plateTex = canvasTexture(makePlateTexture(), 1, 1);
@@ -545,8 +570,8 @@
     door: new THREE.MeshStandardMaterial({ color: 0x3a2b20, roughness: 0.9 }),
     window: new THREE.MeshStandardMaterial({ color: 0x1d2a33, roughness: 0.25, metalness: 0.6 }),
     trunk: new THREE.MeshStandardMaterial({ color: 0x6b4b2a, roughness: 0.95, flatShading: true }),
-    leafA: new THREE.MeshStandardMaterial({ color: 0x2f6b25, roughness: 0.92, flatShading: true }),
-    leafB: new THREE.MeshStandardMaterial({ color: 0x3f7f2c, roughness: 0.92, flatShading: true }),
+    leafA: new THREE.MeshStandardMaterial({ color: 0x33582a, roughness: 0.92, flatShading: true }),
+    leafB: new THREE.MeshStandardMaterial({ color: 0x4a6b33, roughness: 0.92, flatShading: true }),
     concrete: new THREE.MeshStandardMaterial({ color: 0x9a9a96, roughness: 0.95 }),
     poleDark: new THREE.MeshStandardMaterial({ color: 0x3a3a38, roughness: 0.85, metalness: 0.3 }),
     straw: new THREE.MeshStandardMaterial({ color: 0xc9a14e, roughness: 1, flatShading: true }),
@@ -672,6 +697,28 @@
     shoulder.receiveShadow = true;
     scene.add(shoulder);
   }
+
+  // Distant hazy hills on both horizons — infinite-distance backdrop that
+  // gives the flat fields depth instead of a hard sky/ground line.
+  (function buildHills() {
+    var nearMat = new THREE.MeshBasicMaterial({ color: 0x93a98e, fog: false });
+    var farMat = new THREE.MeshBasicMaterial({ color: 0xb2bfa9, fog: false });
+    var hills = [
+      [-150, -3, -360, 150, 20, 70, nearMat],
+      [165, -3, -390, 170, 24, 80, nearMat],
+      [-230, -4, -520, 220, 30, 110, farMat],
+      [240, -4, -540, 240, 34, 120, farMat],
+      [0, -6, -620, 340, 42, 140, farMat]
+    ];
+    for (var i = 0; i < hills.length; i++) {
+      var hh = hills[i];
+      var m = new THREE.Mesh(G.sphere, hh[6]);
+      m.scale.set(hh[3], hh[4], hh[5]);
+      m.position.set(hh[0], hh[1], hh[2]);
+      m.frustumCulled = false;
+      scene.add(m);
+    }
+  })();
 
   /* ------------------------------ SCENERY ------------------------------ */
   function buildTree() {
@@ -1102,9 +1149,9 @@
       function () { return buildSign(MAT.sign2); }
     ];
     var specialKeys = [
-      null, null, 'tractor', null, 'watertower_a', null, null, null,
+      null, null, 'tractor', 'bull', 'watertower_a', null, null, null,
       'well', 'market', 'stand', 'temple', 'hut', 'cart', 'watertower_b',
-      'cow', 'pickup', 'truck', 'sign'
+      'cow2', 'sedan', 'sports', 'sign'
     ];
     for (i = 0; i < specialBuilders.length; i++) {
       var special = specialBuilders[i]();
@@ -1213,18 +1260,18 @@
   }
 
   /* ------------------------------- CLOUDS ------------------------------ */
-  var cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false, transparent: true, opacity: 0.92 });
+  var cloudMat = new THREE.MeshBasicMaterial({ color: 0xf7fafc, fog: false, transparent: true, opacity: 0.5, depthWrite: false });
   var clouds = [];
   function buildClouds() {
     for (var i = 0; i < 7; i++) {
       var cl = new THREE.Group();
       for (var j = 0; j < 3; j++) {
         var puff = new THREE.Mesh(G.sphere, cloudMat);
-        puff.scale.set(rand(9, 16), rand(3.5, 6), rand(7, 12));
+        puff.scale.set(rand(13, 22), rand(1.8, 3.6), rand(8, 14));
         puff.position.set(j * 8 - 8 + rand(-3, 3), rand(-1, 1), rand(-3, 3));
         cl.add(puff);
       }
-      cl.position.set(rand(-180, 180), rand(42, 78), rand(-120, -420));
+      cl.position.set(rand(-180, 180), rand(50, 86), rand(-120, -450));
       scene.add(cl);
       clouds.push(cl);
     }
@@ -1539,11 +1586,11 @@
   var CAR_TAIL = new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff2410, emissiveIntensity: 1.2, roughness: 0.4 });
   var CAR_TRIM = new THREE.MeshStandardMaterial({ color: 0x2a2a2c, roughness: 0.4, metalness: 0.7 });
 
-  var CAR_COLORS = [0xd8d8d2, 0xb3312a, 0x2b5a9e, 0xe8e2d0, 0x5a5a5a, 0xd9a520, 0x2f6b4a];
+  var CAR_COLORS = [0xf2f3f5, 0x17191d, 0x8b8f94, 0x5b1f22, 0x12283f, 0x2f4f3e, 0x6e1423, 0xc0c4c8];
   var carMatCache = {};
   function carBodyMat(color) {
     if (!carMatCache[color]) {
-      carMatCache[color] = new THREE.MeshStandardMaterial({ color: color, roughness: 0.38, metalness: 0.55 });
+      carMatCache[color] = new THREE.MeshStandardMaterial({ color: color, roughness: 0.3, metalness: 0.68 });
     }
     return carMatCache[color];
   }
@@ -1645,17 +1692,54 @@
   var obstacles = [];
   var templates = { thar: null, cow: null, car: null };
 
+  var LUXURY_PAINTS = [0xf2f3f5, 0x17191d, 0x8b8f94, 0x5b1f22, 0x12283f, 0x2f4f3e, 0x6e1423, 0xc0c4c8];
+
+  // Quaternius modern cars ship with a single 'White'/'Blue' body material.
+  // Clone just that material on each spawn and repaint it a luxury colour.
+  function tintTrafficPaint(clone) {
+    var hex = pick(LUXURY_PAINTS);
+    clone.traverse(function (o) {
+      if (!o.isMesh || !o.material) return;
+      if (Array.isArray(o.material)) {
+        o.material = o.material.map(function (m) {
+          if (m && (m.name === 'White' || m.name === 'Blue')) {
+            var nm = m.clone();
+            nm.color.setHex(hex);
+            nm.metalness = 0.55;
+            nm.roughness = 0.35;
+            return nm;
+          }
+          return m;
+        });
+      } else if (o.material.name === 'White' || o.material.name === 'Blue') {
+        var one = o.material.clone();
+        one.color.setHex(hex);
+        one.metalness = 0.55;
+        one.roughness = 0.35;
+        o.material = one;
+      }
+    });
+    return clone;
+  }
+
   function makeObstacleMesh(type) {
     if (type === 'cow') {
-      var cowProto = MODELS.cow || templates.cow;
+      var cowProto = MODELS.cow2 || MODELS.bull || MODELS.cow || templates.cow;
       return cowProto ? cowProto.clone(true) : buildCow();
     }
     var traffic = [];
-    if (MODELS.pickup) traffic.push(MODELS.pickup, MODELS.pickup);
-    if (MODELS.truck) traffic.push(MODELS.truck, MODELS.truck);
-    if (MODELS.taxi) traffic.push(MODELS.taxi);
+    if (MODELS.sports) traffic.push(MODELS.sports, MODELS.sports, MODELS.sports);
+    if (MODELS.suv) traffic.push(MODELS.suv, MODELS.suv, MODELS.suv);
+    if (MODELS.sedan) traffic.push(MODELS.sedan, MODELS.sedan, MODELS.sedan);
+    if (MODELS.hatch) traffic.push(MODELS.hatch);
+    if (MODELS.pickup) traffic.push(MODELS.pickup);
+    if (MODELS.truck) traffic.push(MODELS.truck);
     if (templates.car) traffic.push(templates.car);
-    return traffic.length ? pick(traffic).clone(true) : buildCar(pick(CAR_COLORS));
+    if (!traffic.length && MODELS.taxi) traffic.push(MODELS.taxi);
+    if (!traffic.length) return buildCar(pick(CAR_COLORS));
+    var clone = pick(traffic).clone(true);
+    // repaint modern Quaternius bodies; texture-based cars keep their skin
+    return tintTrafficPaint(clone);
   }
 
   function spawnObstacle(type, lane, z) {
@@ -1772,9 +1856,15 @@
     tractor:      { size: 4.2,  mode: 'foot', yaw: Math.PI / 2 },
     sign:         { size: 4.0,  mode: 'foot', yaw: 0 },
     cow:          { size: 2.5,  mode: 'foot', yaw: 0 },
+    bull:         { size: 2.7,  mode: 'foot', yaw: 0 },
+    cow2:         { size: 2.5,  mode: 'foot', yaw: 0 },
     pickup:       { size: 4.8,  mode: 'foot', yaw: Math.PI },
     taxi:         { size: 4.6,  mode: 'foot', yaw: Math.PI },
     truck:        { size: 7.0,  mode: 'foot', yaw: Math.PI },
+    sports:       { size: 4.5,  mode: 'foot', yaw: Math.PI },
+    suv:          { size: 4.9,  mode: 'foot', yaw: Math.PI },
+    sedan:        { size: 4.7,  mode: 'foot', yaw: Math.PI },
+    hatch:        { size: 4.2,  mode: 'foot', yaw: Math.PI },
     wheat:        { size: 3.0,  mode: 'height', yaw: 0 },
     corn:         { size: 3.4,  mode: 'height', yaw: 0 }
   };
@@ -1941,7 +2031,6 @@
     muted: false,
     best: 0,
     overMessage: '',
-    overtakeCool: 0,
     blastVoiceCool: 0
   };
 
@@ -1956,7 +2045,6 @@
   /* ------------------------------- AUDIO --------------------------------
      Voice slots (files already included in this folder):
        ramram.mp3       -> game start  ("Ram Ram Bhai Sareya Ne!")
-       gadi_rokega.mp3  -> close overtake of a traffic car ("Ke kave tha gaadi rokega!")
        goli_chalgi.mp3  -> aerial firing dialogue ("Goli chalgi tere yaar ke!")
        game_over.mp3    -> any crash ("Tera to game baj gaya!")
      Real gun sounds (CC0 recording of live shots, trimmed + mastered):
@@ -1970,7 +2058,6 @@
   ----------------------------------------------------------------------- */
   var audio = {
     ramram: document.getElementById('aud-ramram'),
-    gadi: document.getElementById('aud-gadi'),
     goli: document.getElementById('aud-goli'),
     gameover: document.getElementById('aud-gameover'),
     gun: document.getElementById('aud-gun'),
@@ -2526,7 +2613,6 @@
     state.gunRecoil = 0;
     state.time = 0;
     state.overMessage = '';
-    state.overtakeCool = 0;
     state.blastVoiceCool = 0;
 
     playerRig.position.set(0, 0, 0);
@@ -2775,10 +2861,6 @@
 
         if (!u.passed && o.position.z > 5) {
           u.passed = true;
-          if (u.type === 'car' && Math.abs(o.position.x - px) < 6 && state.overtakeCool <= 0) {
-            state.overtakeCool = 2.4;
-            playSound('gadi', 'Ke kave tha gaadi rokega!', 'के कवे था गाड़ी रोकेगा');
-          }
         }
       }
 
@@ -2787,8 +2869,6 @@
         obstacles.splice(i, 1);
       }
     }
-
-    if (state.overtakeCool > 0) state.overtakeCool -= dt;
   }
 
   /* ------------------------------- PLAYER ------------------------------ */
