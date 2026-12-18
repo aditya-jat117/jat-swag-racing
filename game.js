@@ -26,11 +26,16 @@
     speedPerMeter: 0.0125,
 
     camX: 0,
-    camY: 4.2,
-    camZ: 8.5,
+    camY: 2.6,
+    camZ: 7.6,
 
     fireEveryMeters: 10,
     fireStartAt: 10,
+
+    // Nitro: silver doodh-can pickups on the road refill the tank.
+    nitroGain: 45,
+    nitroDrainPerSec: 34,
+    nitroBoostSpeed: 17,
 
     // Model orientation: change these if your own .glb faces the wrong way.
     tharYaw: Math.PI,
@@ -82,7 +87,10 @@
     musicBtnMenu: document.getElementById('musicBtnMenu'),
     flash: document.getElementById('flashFx'),
     touchLeft: document.getElementById('touchLeft'),
-    touchRight: document.getElementById('touchRight')
+    touchRight: document.getElementById('touchRight'),
+    nitroWrap: document.getElementById('nitroWrap'),
+    nitroFill: document.getElementById('nitroFill'),
+    nitroBtn: document.getElementById('nitroBtn')
   };
 
   /* ------------------------------ HELPERS ------------------------------- */
@@ -121,7 +129,7 @@
   if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
   if ('toneMapping' in renderer) {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+    renderer.toneMappingExposure = 1.05;
   }
 
   var maxAniso = renderer.capabilities.getMaxAnisotropy
@@ -129,10 +137,10 @@
     : 1;
 
   /* ------------------------------- SCENE -------------------------------- */
-  var SKY = 0xa9cddd;
+  var SKY = 0xdcc39e;
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(0xd9ded0, 60, 340);
+  scene.fog = new THREE.Fog(0xe6cfa8, 50, 310);
 
   /* ------------------------------ SKY DOME ------------------------------ */
   // Gradient sky + a warm sun glow. Cheap, and gives the horizon that
@@ -144,9 +152,9 @@
       depthWrite: false,
       fog: false,
       uniforms: {
-        top: { value: new THREE.Color(0x4b8fc4) },
-        mid: { value: new THREE.Color(0xa9cddd) },
-        bottom: { value: new THREE.Color(0xe6e4d2) }
+        top: { value: new THREE.Color(0x5f7fa8) },
+        mid: { value: new THREE.Color(0xc7b299) },
+        bottom: { value: new THREE.Color(0xf3cf9d) }
       },
       vertexShader:
         'varying vec3 vP;' +
@@ -178,14 +186,14 @@
   })();
   var sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({
     map: new THREE.CanvasTexture(sunGlowCanvas),
-    color: 0xfff6d6,
+    color: 0xffd9a0,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.55,
     depthWrite: false,
     fog: false,
     blending: THREE.AdditiveBlending
   }));
-  sunSprite.position.set(260, 300, -520);
+  sunSprite.position.set(-240, 175, -520);
   sunSprite.scale.set(150, 150, 1);
   sunSprite.renderOrder = -9;
   scene.add(sunSprite);
@@ -193,32 +201,32 @@
   var camera = new THREE.PerspectiveCamera(
     62, window.innerWidth / window.innerHeight, 0.1, 900
   );
-  camera.position.set(4.4, 3.6, 9.2);
+  camera.position.set(0, 2.6, 7.6);
   camera.lookAt(0, 1.4, 0);
 
-  var camBase = new THREE.Vector3(4.4, 3.6, 9.2);
+  var camBase = new THREE.Vector3(0, 2.6, 7.6);
 
   /* ------------------------------- LIGHT -------------------------------- */
-  var hemi = new THREE.HemisphereLight(0xd6ecff, 0x93805c, 0.72);
+  var hemi = new THREE.HemisphereLight(0xcfe0ee, 0x8a6b44, 0.68);
   scene.add(hemi);
 
-  var ambient = new THREE.AmbientLight(0xffffff, 0.08);
+  var ambient = new THREE.AmbientLight(0xffffff, 0.06);
   scene.add(ambient);
 
-  var sun = new THREE.DirectionalLight(0xffe7bb, 1.28);
-  sun.position.set(42, 72, 34);
+  var sun = new THREE.DirectionalLight(0xffc98a, 1.35);
+  sun.position.set(-55, 42, -45);
   sun.castShadow = true;
   sun.shadow.mapSize.width = 2048;
   sun.shadow.mapSize.height = 2048;
-  sun.shadow.camera.left = -72;
-  sun.shadow.camera.right = 72;
-  sun.shadow.camera.top = 72;
-  sun.shadow.camera.bottom = -72;
+  sun.shadow.camera.left = -85;
+  sun.shadow.camera.right = 85;
+  sun.shadow.camera.top = 85;
+  sun.shadow.camera.bottom = -85;
   sun.shadow.camera.near = 1;
-  sun.shadow.camera.far = 310;
+  sun.shadow.camera.far = 330;
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.02;
-  sun.target.position.set(0, 0, -35);
+  sun.target.position.set(0, 0, -40);
   scene.add(sun);
   scene.add(sun.target);
 
@@ -701,8 +709,8 @@
   // Distant hazy hills on both horizons — infinite-distance backdrop that
   // gives the flat fields depth instead of a hard sky/ground line.
   (function buildHills() {
-    var nearMat = new THREE.MeshBasicMaterial({ color: 0x93a98e, fog: false });
-    var farMat = new THREE.MeshBasicMaterial({ color: 0xb2bfa9, fog: false });
+    var nearMat = new THREE.MeshBasicMaterial({ color: 0x8b9a7d, fog: false });
+    var farMat = new THREE.MeshBasicMaterial({ color: 0xc7b294, fog: false });
     var hills = [
       [-150, -3, -360, 150, 20, 70, nearMat],
       [165, -3, -390, 170, 24, 80, nearMat],
@@ -1097,9 +1105,39 @@
     tuftMesh.receiveShadow = true;
     tuftMesh.frustumCulled = false;
     seg.add(tuftMesh);
+
+    // highway delineator posts with red reflectors whipping past the edges
+    var REFLECTOR_MAT = new THREE.MeshStandardMaterial({
+      color: 0x550000, emissive: 0xff2a18, emissiveIntensity: 1.6, roughness: 0.4
+    });
+    var postMesh = new THREE.InstancedMesh(G.box, MAT.concrete, 14);
+    var reflMesh = new THREE.InstancedMesh(G.box, REFLECTOR_MAT, 14);
+    var reflIdx = 0;
+    for (var rSide = -1; rSide <= 1; rSide += 2) {
+      for (var rZ = -27; rZ <= 27; rZ += 9) {
+        dummy.position.set(rSide * 5.85, 0.35, rZ);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(0.13, 0.7, 0.13);
+        dummy.updateMatrix();
+        postMesh.setMatrixAt(reflIdx, dummy.matrix);
+        dummy.position.set(rSide * 5.85, 0.62, rZ);
+        dummy.scale.set(0.17, 0.13, 0.17);
+        dummy.updateMatrix();
+        reflMesh.setMatrixAt(reflIdx, dummy.matrix);
+        reflIdx++;
+      }
+    }
+    postMesh.instanceMatrix.needsUpdate = true;
+    reflMesh.instanceMatrix.needsUpdate = true;
+    postMesh.castShadow = false;
+    reflMesh.castShadow = false;
+    postMesh.frustumCulled = false;
+    reflMesh.frustumCulled = false;
+    seg.add(postMesh);
+    seg.add(reflMesh);
     for (i = 0; i < 6; i++) {
       var tree = buildTree();
-      prepareSlot(tree, Math.random() < 0.22 ? 'palm' : 'tree');
+      prepareSlot(tree, Math.random() < 0.45 ? 'palm' : 'tree');
       seg.add(tree);
       slots.trees.push(tree);
     }
@@ -1393,6 +1431,31 @@
   plate.position.set(0, 0.72, 2.37);
   playerRig.add(plate);
 
+  // Nitro exhaust flames (blue outer, orange core) + rear glow light.
+  var nitroFlames = [];
+  [-0.62, 0.62].forEach(function (fx) {
+    var outer = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: ASSETS.flashTex, color: 0x3f8cff, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    outer.position.set(fx, 0.42, 2.66);
+    outer.scale.set(0.85, 1.7, 1);
+    outer.visible = false;
+    playerRig.add(outer);
+    var inner = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: ASSETS.flashTex, color: 0xffa63f, transparent: true, opacity: 0,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    inner.position.set(fx, 0.42, 2.6);
+    inner.scale.set(0.45, 0.95, 1);
+    inner.visible = false;
+    playerRig.add(inner);
+    nitroFlames.push({ outer: outer, inner: inner, base: rand(0.85, 1.15) });
+  });
+  var nitroLight = new THREE.PointLight(0x66bbff, 0, 9, 2);
+  nitroLight.position.set(0, 0.7, 3.1);
+  playerRig.add(nitroLight);
+
   // ------------------------- ROOF ARTILLERY -------------------------
   var GUN_METAL = new THREE.MeshStandardMaterial({ color: 0x2a2e33, roughness: 0.42, metalness: 0.9 });
   var GUN_DARK = new THREE.MeshStandardMaterial({ color: 0x121518, roughness: 0.72, metalness: 0.55 });
@@ -1573,6 +1636,174 @@
     smokes.length = 0;
     for (var c = 0; c < casings.length; c++) scene.remove(casings[c].m);
     casings.length = 0;
+  }
+
+  /* --------------------------- NITRO PICKUPS --------------------------- */
+  // The big silver stainless doodh-can (100-litre tin wala can) sits on the
+  // road as a nitro pickup. Drive over it to refill; burn with SHIFT / 🔥.
+  var CAN_STEEL = new THREE.MeshStandardMaterial({ color: 0xd7dde3, roughness: 0.28, metalness: 0.92 });
+  var CAN_DARK = new THREE.MeshStandardMaterial({ color: 0x8b939b, roughness: 0.42, metalness: 0.85 });
+  var CAN_BAND = new THREE.MeshStandardMaterial({ color: 0x1f6fb2, roughness: 0.5, metalness: 0.3 });
+  var nitroPickups = [];
+
+  function buildMilkCan() {
+    var g = new THREE.Group();
+    var disposables = [];
+
+    cyl(0.34, 0.95, CAN_STEEL, 0, 0.48, 0, g);                       // body
+    var shoulderGeo = new THREE.CylinderGeometry(0.15, 0.34, 0.3, 20);
+    disposables.push(shoulderGeo);
+    var shoulder = new THREE.Mesh(shoulderGeo, CAN_STEEL);
+    shoulder.position.y = 1.1;
+    shoulder.castShadow = true;
+    g.add(shoulder);
+    cyl(0.15, 0.2, CAN_STEEL, 0, 1.33, 0, g);                        // neck
+    cyl(0.2, 0.1, CAN_DARK, 0, 1.47, 0, g);                          // lid cap
+
+    var bandGeo = new THREE.CylinderGeometry(0.348, 0.348, 0.2, 20, 1, true);
+    disposables.push(bandGeo);
+    var band = new THREE.Mesh(bandGeo, CAN_BAND);
+    band.position.y = 0.62;
+    g.add(band);
+
+    // rolled rims top + bottom
+    [0.1, 0.92].forEach(function (ry) {
+      var rimGeo = new THREE.TorusGeometry(0.34, 0.032, 8, 24);
+      disposables.push(rimGeo);
+      var rim = new THREE.Mesh(rimGeo, CAN_DARK);
+      rim.rotation.x = Math.PI / 2;
+      rim.position.y = ry;
+      rim.castShadow = true;
+      g.add(rim);
+    });
+
+    // side handles
+    [-1, 1].forEach(function (sd) {
+      var hGeo = new THREE.TorusGeometry(0.15, 0.028, 8, 16);
+      disposables.push(hGeo);
+      var handle = new THREE.Mesh(hGeo, CAN_DARK);
+      handle.position.set(sd * 0.39, 0.98, 0);
+      handle.rotation.y = Math.PI / 2;
+      handle.castShadow = true;
+      g.add(handle);
+    });
+
+    // glowing pickup ring + sparkle so it reads from far down the road
+    var ringGeo = new THREE.RingGeometry(0.58, 0.82, 28);
+    disposables.push(ringGeo);
+    var ringMat = new THREE.MeshBasicMaterial({
+      color: 0x53d7ff, transparent: true, opacity: 0.85,
+      side: THREE.DoubleSide, depthWrite: false
+    });
+    disposables.push(ringMat);
+    var ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.05;
+    g.add(ring);
+
+    var sparkMat = new THREE.SpriteMaterial({
+      map: ASSETS.flashTex, color: 0x8fe6ff, transparent: true, opacity: 0.85,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    });
+    disposables.push(sparkMat);
+    var spark = new THREE.Sprite(sparkMat);
+    spark.position.y = 2.3;
+    spark.scale.set(0.85, 0.85, 1);
+    g.add(spark);
+
+    g.userData.ring = ring;
+    g.userData.spark = spark;
+    g.userData.disposables = disposables;
+    return g;
+  }
+
+  function disposeCan(p) {
+    var list = p.userData.disposables || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].dispose) list[i].dispose();
+    }
+  }
+
+  function spawnNitroCan(lane, z) {
+    var can = buildMilkCan();
+    can.position.set(CONFIG.laneX[lane], 0, z);
+    can.userData.lane = lane;
+    can.userData.bob = Math.random() * Math.PI * 2;
+    scene.add(can);
+    nitroPickups.push(can);
+  }
+
+  function clearNitroPickups() {
+    for (var i = 0; i < nitroPickups.length; i++) {
+      scene.remove(nitroPickups[i]);
+      disposeCan(nitroPickups[i]);
+    }
+    nitroPickups.length = 0;
+  }
+
+  function updateNitroPickups(dt) {
+    if (state.mode === 'playing' && state.distance >= state.nextNitroAt) {
+      spawnNitroCan(Math.floor(rand(0, 3)), -95 - rand(0, 25));
+      state.nextNitroAt = state.distance + rand(38, 62);
+    }
+    for (var i = nitroPickups.length - 1; i >= 0; i--) {
+      var p = nitroPickups[i];
+      if (state.mode === 'playing' || state.mode === 'crash') {
+        p.position.z += state.speed * dt;
+      }
+      p.rotation.y += dt * 1.6;
+      p.position.y = 0.03 + Math.sin(state.time * 3 + p.userData.bob) * 0.05;
+      var pulse = 1 + Math.sin(state.time * 6 + p.userData.bob) * 0.14;
+      if (p.userData.ring) p.userData.ring.scale.set(pulse, pulse, 1);
+      if (p.userData.spark) {
+        var ss = 0.7 + Math.sin(state.time * 7 + p.userData.bob) * 0.22;
+        p.userData.spark.scale.set(ss, ss, 1);
+      }
+
+      var taken = false;
+      if (state.mode === 'playing' &&
+          Math.abs(p.position.z) < 2.1 &&
+          Math.abs(p.position.x - playerRig.position.x) < 1.55) {
+        taken = true;
+        state.nitroCharge = clamp(state.nitroCharge + CONFIG.nitroGain, 0, 100);
+        var burstPos = new THREE.Vector3(p.position.x, 0.9, p.position.z);
+        spawnBlastSmoke(burstPos, 0x7fe0ff, 10, 0.7, 1.6, 1.5);
+        state.shake = Math.max(state.shake, 0.22);
+        say('Silver doodh-can mila — NITRO bhar gaya!', 1900);
+        updateNitroUI();
+      }
+
+      if (taken || p.position.z > 16) {
+        scene.remove(p);
+        disposeCan(p);
+        nitroPickups.splice(i, 1);
+      }
+    }
+  }
+
+  function updateNitroFlames() {
+    var on = state.nitroActive && state.mode === 'playing';
+    for (var i = 0; i < nitroFlames.length; i++) {
+      var f = nitroFlames[i];
+      f.outer.visible = on;
+      f.inner.visible = on;
+      if (on) {
+        var fl = 0.8 + Math.random() * 0.5;
+        f.outer.scale.set(0.85 * fl * f.base, 1.7 * fl, 1);
+        f.outer.material.opacity = 0.8;
+        f.inner.scale.set(0.45 * fl, 0.95 * fl, 1);
+        f.inner.material.opacity = 0.9;
+      }
+    }
+    nitroLight.intensity = on ? 2.2 : 0;
+  }
+
+  function updateNitroUI() {
+    if (el.nitroFill) {
+      el.nitroFill.style.width = Math.round(state.nitroCharge) + '%';
+    }
+    if (el.nitroWrap) el.nitroWrap.classList.toggle('active', state.nitroActive);
+    if (el.nitroBtn) el.nitroBtn.classList.toggle('active', state.nitroHeld);
   }
 
   /* ------------------------------ OBSTACLES ---------------------------- */
@@ -2031,7 +2262,11 @@
     muted: false,
     best: 0,
     overMessage: '',
-    blastVoiceCool: 0
+    blastVoiceCool: 0,
+    nitroCharge: 25,
+    nitroHeld: false,
+    nitroActive: false,
+    nextNitroAt: 18
   };
 
   try {
@@ -2186,6 +2421,7 @@
     var d = Math.floor(state.distance);
     var txt = d + ' m';
     if (el.distance.textContent !== txt) el.distance.textContent = txt;
+    updateNitroUI();
   }
 
   function isFireReady() {
@@ -2598,6 +2834,7 @@
 
   function resetRun() {
     clearObstacles();
+    clearNitroPickups();
     clearTracers();
     clearCombatFx();
 
@@ -2606,6 +2843,10 @@
     state.lane = 1;
     state.fireReadyAt = CONFIG.fireStartAt;
     state.nextSpawnAt = 25;
+    state.nitroCharge = 25;
+    state.nitroHeld = false;
+    state.nitroActive = false;
+    state.nextNitroAt = 18;
     state.shake = 0;
     state.crashTimer = 0;
     state.crashSpin = 0;
@@ -2651,6 +2892,8 @@
   function crash(type) {
     if (state.mode !== 'playing') return;
     state.mode = 'crash';
+    state.nitroHeld = false;
+    state.nitroActive = false;
     state.crashTimer = 1.3;
     state.crashSpin = rand(-0.85, 0.85);
     state.shake = 0.75;
@@ -2716,9 +2959,15 @@
     } else if (code === 'KeyM') {
       e.preventDefault();
       toggleMusic();
+    } else if (code === 'ShiftLeft' || code === 'ShiftRight') {
+      e.preventDefault();
+      state.nitroHeld = true;
     }
   }
   window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', function (e) {
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') state.nitroHeld = false;
+  });
 
   function bind(el2, evt, fn) {
     if (el2) el2.addEventListener(evt, fn);
@@ -2734,6 +2983,16 @@
   bind(el.fireBtn, 'click', function (e) { e.preventDefault(); tryFire(); });
   bind(el.touchLeft, 'click', function () { moveLane(-1); });
   bind(el.touchRight, 'click', function () { moveLane(1); });
+  if (el.nitroBtn) {
+    var nitroOn = function (e) { e.preventDefault(); state.nitroHeld = true; };
+    var nitroOff = function () { state.nitroHeld = false; };
+    el.nitroBtn.addEventListener('touchstart', nitroOn, { passive: false });
+    el.nitroBtn.addEventListener('touchend', nitroOff);
+    el.nitroBtn.addEventListener('touchcancel', nitroOff);
+    el.nitroBtn.addEventListener('mousedown', nitroOn);
+    el.nitroBtn.addEventListener('mouseup', nitroOff);
+    el.nitroBtn.addEventListener('mouseleave', nitroOff);
+  }
 
   var touchStartX = 0, touchStartY = 0, touchActive = false;
   if (el.canvas) {
@@ -2895,8 +3154,17 @@
   /* ------------------------------- CAMERA ------------------------------ */
   function updateCamera(dt) {
     camBase.x = damp(camBase.x, playerRig.position.x * 0.55, 7, dt);
-    camBase.y = damp(camBase.y, CONFIG.camY + Math.sin(state.distance * 0.35) * 0.02, 7, dt);
-    camBase.z = damp(camBase.z, CONFIG.camZ, 7, dt);
+    var nitroDrop = state.nitroActive ? 0.35 : 0;
+    camBase.y = damp(camBase.y, CONFIG.camY - nitroDrop + Math.sin(state.distance * 0.35) * 0.02, 7, dt);
+    camBase.z = damp(camBase.z, CONFIG.camZ - (state.nitroActive ? 0.7 : 0), 7, dt);
+
+    // racing FOV kick: widens with speed, punches wider on nitro
+    var speedRatio = clamp(state.speed / CONFIG.maxSpeed, 0, 1.3);
+    var targetFov = 62 + speedRatio * 7 + (state.nitroActive ? 9 : 0);
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov = damp(camera.fov, targetFov, 6, dt);
+      camera.updateProjectionMatrix();
+    }
 
     var sx = 0, sy = 0;
     if (state.shake > 0.001) {
@@ -2912,8 +3180,8 @@
 
   function updateMenuCamera() {
     var t = state.time;
-    camera.position.set(4.2 + Math.sin(t * 0.15) * 1.6, 3.5 + Math.sin(t * 0.27) * 0.15, 9.2);
-    camera.lookAt(0, 1.55, 0.6);
+    camera.position.set(3.6 + Math.sin(t * 0.15) * 1.4, 2.3 + Math.sin(t * 0.27) * 0.12, 8.4);
+    camera.lookAt(0, 1.3, 0.6);
   }
 
   /* ------------------------------- WORLD ------------------------------- */
@@ -2950,7 +3218,7 @@
     if (state.mode === 'playing' && state.speed > 10) {
       dustTimer -= dt;
       if (dustTimer <= 0) {
-        dustTimer = 0.055;
+        dustTimer = state.nitroActive ? 0.028 : 0.055;
         for (var s = -1; s <= 1; s += 2) {
           var mat = new THREE.SpriteMaterial({
             map: ASSETS.flashTex,
@@ -3029,11 +3297,19 @@
       updateMenuCamera();
       updatePlayerIdle(dt);
     } else if (state.mode === 'playing') {
-      state.speed = Math.min(CONFIG.maxSpeed, CONFIG.startSpeed + state.distance * CONFIG.speedPerMeter);
+      var baseSpeed = Math.min(CONFIG.maxSpeed, CONFIG.startSpeed + state.distance * CONFIG.speedPerMeter);
+      state.nitroActive = state.nitroHeld && state.nitroCharge > 0;
+      if (state.nitroActive) {
+        state.nitroCharge = Math.max(0, state.nitroCharge - CONFIG.nitroDrainPerSec * dt);
+        if (state.nitroCharge <= 0) state.nitroActive = false;
+      }
+      var targetSpeed = baseSpeed + (state.nitroActive ? CONFIG.nitroBoostSpeed : 0);
+      state.speed = damp(state.speed, targetSpeed, state.nitroActive ? 3.2 : 5, dt);
       state.distance += state.speed * dt;
       scrollWorld(dt, state.speed);
       updatePlayer(dt);
       updateObstacles(dt);
+      updateNitroPickups(dt);
       updateSpawning();
       updateCamera(dt);
       updateHud();
@@ -3041,6 +3317,7 @@
       state.speed = Math.max(0, state.speed - 52 * dt);
       scrollWorld(dt, state.speed);
       updateObstacles(dt);
+      updateNitroPickups(dt);
       playerRig.rotation.y += state.crashSpin * dt;
       playerRig.rotation.z = damp(playerRig.rotation.z, 0.05, 3, dt);
       updateCamera(dt);
@@ -3058,6 +3335,7 @@
     updateExplosions(dt);
     updateHukka(dt);
     updateDust(dt);
+    updateNitroFlames();
     if (state.blastVoiceCool > 0) state.blastVoiceCool = Math.max(0, state.blastVoiceCool - dt);
     updateFireUI();
   }
@@ -3101,6 +3379,8 @@
     artillery: artillery, gunBarrel: gunBarrel,
     spawnObstacle: spawnObstacle, findTargetCar: findTargetCar, explodeCar: explodeCar,
     updateObstacles: updateObstacles, segments: segments,
-    models: MODELS, refreshModelSlots: refreshModelSlots
+    models: MODELS, refreshModelSlots: refreshModelSlots,
+    nitroPickups: nitroPickups, spawnNitroCan: spawnNitroCan,
+    updateNitroPickups: updateNitroPickups
   };
 })();

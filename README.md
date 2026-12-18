@@ -21,11 +21,24 @@ screen pe error dikhega — connection check karke refresh karo.)
 | `ArrowLeft` / `A` | Left lane |
 | `ArrowRight` / `D` | Right lane |
 | `Space` | Roof artillery firing (har 10m par reload) |
+| `Shift` (hold) | Nitro boost — road par silver doodh-can collect karke charge bharta hai |
 | `M` | Song on / off (har baar 0:00 se) |
 | `Esc` / `P` | Pause / Resume |
 
 Mobile: screen swipe karo ya niche ke arrow buttons, firing ke liye top ka FIRE
-button, song ke liye 🎵 button.
+button, nitro ke liye 🔥 button (hold), song ke liye 🎵 button.
+
+### Nitro system
+Road par kabhi-kabhi bada **silver doodh-can** (100-litre tin wala can, glow ring
+ke saath) milta hai — upar se guzaro to nitro tank bhar jata hai. `SHIFT` hold
+karo: speed boost, FOV kick, camera neeche, exhaust se neele-narangi flames aur
+zyada dhool. Charge khatam to boost band; agla can agle ~40–60 m par.
+
+### Racing look (golden-hour template)
+Poora scene late-afternoon sunset grade me hai: warm dhool-bhari fog, lambe
+saye, low chase camera jo speed/nitro par FOV kholta hai, road kinare red
+reflector posts, horizon par hazy pahadiyaan, aur worn high-res asphalt. Theme
+Haryanvi hi hai — bas ab presentation racing-game wali hai.
 
 ---
 

@@ -107,6 +107,66 @@ html, body {
   50% { box-shadow: 0 0 0 8px rgba(255, 59, 48, 0), 0 0 28px rgba(255, 90, 60, 0.85); }
 }
 
+.nitro-wrap {
+  position: absolute;
+  top: 96px; left: 16px;
+  width: 190px;
+  padding: 9px 12px 11px;
+  border: 1px solid rgba(90, 200, 255, 0.45);
+  border-radius: 14px;
+  background: var(--panel);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.nitro-label {
+  font-family: 'Anton', Impact, sans-serif;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #7fdcff;
+  text-shadow: 0 0 10px rgba(80, 200, 255, 0.7);
+}
+
+.nitro-label span {
+  font-family: 'Baloo Bhaijaan 2', sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: #bfe9ff;
+  text-shadow: none;
+}
+
+.nitro-bar {
+  margin-top: 6px;
+  height: 12px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(140, 220, 255, 0.35);
+  overflow: hidden;
+}
+
+#nitroFill {
+  height: 100%;
+  width: 25%;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #1f8cff, #53d7ff 55%, #bffbff);
+  box-shadow: 0 0 12px rgba(90, 210, 255, 0.9);
+  transition: width 0.12s linear;
+}
+
+.nitro-wrap.active #nitroFill {
+  background: linear-gradient(90deg, #ff8a2b, #ffd23e 55%, #fff3b0);
+  box-shadow: 0 0 16px rgba(255, 180, 60, 0.95);
+}
+
+.nitro-btn { font-size: 30px; }
+
+.nitro-btn.active {
+  background: rgba(255, 140, 40, 0.75);
+  border-color: #ffd23e;
+  box-shadow: 0 0 22px rgba(255, 170, 50, 0.8);
+}
+
 .hud-right { display: flex; gap: 8px; }
 
 .icon-btn {
